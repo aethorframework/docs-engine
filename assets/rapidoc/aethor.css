@@ -1,0 +1,63 @@
+/*
+ * The Aethor brand (aethor/css/brand.css, from aethor-design-system) on RapiDoc, the rapidoc viewer of
+ * aethor-docs-engine: the page behind the component, the mark and the version selector in its `nav-logo` slot and
+ * the credits in its `footer` slot. RapiDoc's own colors are attributes of <rapi-doc> (aethor.js); `light-mode` or
+ * `dark-mode` on <body> follows the system.
+ */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--aethor-void);
+  font-family: var(--aethor-font);
+}
+
+body.light-mode {
+  background: var(--aethor-ice);
+
+  --aethor-ui-text: var(--aethor-void);
+  --aethor-ui-muted: var(--aethor-slate);
+  --aethor-ui-accent: var(--aethor-aether-deep);
+  --aethor-glow: var(--aethor-glow-for-light);
+  --aethor-glow-warm: var(--aethor-glow-warm-for-light);
+  --aethor-shadow: var(--aethor-shadow-for-light);
+}
+
+rapi-doc {
+  height: 100%;
+}
+
+.aethor-nav {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.5rem;
+}
+
+.aethor-versions {
+  justify-self: start;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--aethor-ui-muted);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--aethor-ui-text);
+  font-family: var(--aethor-font);
+  font-size: 0.8rem;
+}
+
+.aethor-footer {
+  justify-content: center;
+  padding: 1.5rem 1rem;
+}
+
+.aethor-footer > a:not(.aethor-credit-link) {
+  font-family: var(--aethor-font);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--aethor-ui-muted);
+  opacity: 0.75;
+  text-decoration: none;
+}
