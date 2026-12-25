@@ -5,6 +5,12 @@ RSpec.describe AethorDocs::PagesController do
 
   let(:assets) { "/docs/assets/#{AethorDocs::VERSION}" }
 
+  # Rails reads the controller's own `config` for its logger (ActiveRecord's controller runtime logs every
+  # render), so the engine's configuration must not take that name.
+  it "keeps the configuration Rails gives a controller" do
+    expect(described_class.new.config).to be_a(ActiveSupport::InheritableOptions)
+  end
+
   describe "GET the page" do
     let(:body) { last_response.body }
 
