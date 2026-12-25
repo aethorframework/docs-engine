@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= page.title %></title>
+  <link rel="icon" href="<%= page.asset("aethor/logo/aethor-logo.svg") %>" type="image/svg+xml">
+  <link rel="preload"
+        href="<%= page.asset("aethor/fonts/exo-2-latin-600.woff2") %>"
+        as="font"
+        type="font/woff2"
+        crossorigin>
+  <link rel="stylesheet" href="<%= page.asset("aethor/css/brand.css") %>">
+  <% viewer.stylesheets.each do |sheet| -%>
+    <link rel="stylesheet" href="<%= page.asset(sheet) %>">
+  <% end -%>
+</head>
+<body data-app-name="<%= page.title %>">
+<%= render partial: viewer.partial, locals: { page:, viewer: } -%>
+<script src="<%= page.asset("aethor/js/brand.js") %>"></script>
+<% viewer.scripts.each do |script| -%>
+  <%= tag.script(src: page.asset(script[:src]), type: script[:type]) %>
+<% end -%>
+</body>
+</html>

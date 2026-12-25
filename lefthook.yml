@@ -1,0 +1,44 @@
+# Lefthook configuration for quality and security checks
+# https://github.com/evilmartians/lefthook
+#
+# pre-commit -> fast feedback, scoped to the staged files.
+# pre-push   -> the checks of the whole project.
+#
+# Dependency vulnerabilities are covered by bundler-audit. Brakeman is not used: this is a plain gem.
+# Prefer `bundle exec` so hooks work without a global gem install.
+#
+# Install the hooks once with `bundle exec lefthook install`.
+
+pre-commit:
+  parallel: true
+  commands:
+    rubocop:
+      glob: "**/*.rb"
+      run: bundle exec rubocop {staged_files}
+
+    reek:
+      glob: "**/*.rb"
+      run: bundle exec reek {staged_files}
+
+    forbidden-terms:
+      glob: "{**/*.md,spec/**/*,.github/**/*,lib/**/*,app/**/*,config/**/*}"
+      run: bundle exec rspec spec/package/forbidden_terms_spec.rb
+
+    compressed-bundles:
+      glob: "assets/**/*"
+      run: bin/compress --check
+
+pre-push:
+  parallel: false
+  commands:
+    tests:
+      run: bundle exec rspec --fail-fast
+
+    rubocop:
+      run: bundle exec rubocop
+
+    reek:
+      run: bundle exec reek .
+
+    bundler-audit:
+      run: bundle exec bundle-audit check --update

@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info:
+  title: orders API v2
+  version: v2
+servers:
+  - url: https://api.sample.localhost
+paths:
+  /v2/orders:
+    get:
+      summary: List orders
+      responses:
+        "200":
+          description: OK

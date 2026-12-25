@@ -1,0 +1,12 @@
+<%= tag.rapi_doc(**viewer.attributes(page).transform_keys(&:to_sym)) do %>
+  <div slot="nav-logo" class="aethor-nav">
+    <% unless page.single? -%>
+      <select class="aethor-versions" aria-label="API version">
+        <% page.documents.each do |document| -%>
+          <%= tag.option(document.version, value: document.url, selected: document == page.default) %>
+        <% end -%>
+      </select>
+    <% end -%>
+  </div>
+  <div slot="footer" class="aethor-footer aethor-credits"></div>
+<% end %>
