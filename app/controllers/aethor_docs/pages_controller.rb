@@ -10,17 +10,17 @@ module AethorDocs
     before_action :check_access
 
     def show
-      page = config.page(
+      page = docs_config.page(
         asset_base: "#{request.script_name}/assets/#{VERSION}",
         document_url: method(:document_path),
       )
       response.headers["Content-Security-Policy"] = ContentSecurityPolicy.for(page)
 
-      render(TEMPLATE, layout: false, locals: { page:, viewer: config.viewer_class })
+      render(TEMPLATE, layout: false, locals: { page:, viewer: docs_config.viewer_class })
     end
 
     def document
-      source = config.source
+      source = docs_config.source
       version = params[:version]
       content = source.document(version) if source.versions.include?(version)
 
@@ -30,16 +30,17 @@ module AethorDocs
     private
 
     def check_access
-      config.access.call(self)
+      docs_config.access.call(self)
     end
 
     def document_path(version)
       "#{request.script_name}/openapi/#{version}.json"
     end
 
-    # The engine's configuration, read once per request.
-    def config
-      @config ||= AethorDocs.config
+    # The engine's configuration, read once per request. Not `config`: that is the controller's own, which Rails
+    # reads for its logger.
+    def docs_config
+      @docs_config ||= AethorDocs.config
     end
   end
 end

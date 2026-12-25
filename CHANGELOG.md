@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-25
+
+### Fixed
+
+- `gem "aethor-docs-engine"` in an app's Gemfile loads the engine. Bundler requires a gem by its name, and the gem had
+  only `aethor_docs.rb`, so Bundler loaded nothing and the app failed with `uninitialized constant AethorDocs` at its
+  initializer or its routes, unless it required `aethor_docs` itself. `lib/aethor-docs-engine.rb` requires it.
+- The page answers in an app with ActiveRecord. The controller kept the engine's configuration under `config`, the
+  name of the controller's own, which ActiveRecord's controller runtime reads for the logger on every render, so the
+  page failed with `undefined method 'logger' for an instance of AethorDocs::Configuration`.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added
