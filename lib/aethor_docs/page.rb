@@ -28,6 +28,21 @@ module AethorDocs
       end
     end
 
+    # The page of a source.
+    #
+    # @param source [Object] answers every method of {Configuration::SOURCE}
+    # @param asset_base [String]
+    # @param document_url [#call] the URL of a version's document the engine serves itself
+    # @return [Page]
+    class << self
+      def of(source, asset_base:, document_url:)
+        documents = source.versions.map do |version|
+          Document.new(version:, url: source.url(version) || document_url.call(version))
+        end
+        new(title: source.title, documents:, try_it: source.try_it?, servers: source.servers, asset_base:)
+      end
+    end
+
     # @return [Boolean] whether there is one version, so nothing to choose
     def single?
       documents.one?

@@ -22,6 +22,31 @@ RSpec.describe AethorDocs::Configuration do
     end
   end
 
+  describe "a viewer that takes the request" do
+    it "answers the viewer it names for that request" do
+      config.viewer = ->(request) { request == :one ? :rapidoc : :scalar }
+      expect(config.viewer_class(:one)).to eq(AethorDocs::Viewers::Rapidoc)
+    end
+
+    it "refuses a viewer it does not know when asked" do
+      config.viewer = ->(_request) { :swagger }
+      expect { config.viewer_class(:any) }.to raise_error(AethorDocs::ConfigurationError, /unknown viewer/)
+    end
+  end
+
+  describe "a source that takes the request" do
+    it "refuses what it answers when that is not a source" do
+      config.source = ->(_request) { Object.new }
+      expect { config.source_for(:any) }.to raise_error(AethorDocs::ConfigurationError, /this one lacks versions/)
+    end
+
+    it "answers the source of each request" do
+      source = AethorDocs::Sources::Files.new
+      config.source = ->(_request) { source }
+      expect(config.source_for(:any)).to be(source)
+    end
+  end
+
   describe "#access=" do
     it "refuses a policy it cannot call" do
       expect { config.access = :public }.to raise_error(AethorDocs::ConfigurationError, /call\(controller\)/)

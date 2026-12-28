@@ -13,14 +13,15 @@ module AethorDocs
       page = docs_config.page(
         asset_base: "#{request.script_name}/assets/#{VERSION}",
         document_url: method(:document_path),
+        request:,
       )
       response.headers["Content-Security-Policy"] = ContentSecurityPolicy.for(page)
 
-      render(TEMPLATE, layout: false, locals: { page:, viewer: docs_config.viewer_class })
+      render(TEMPLATE, layout: false, locals: { page:, viewer: docs_config.viewer_class(request) })
     end
 
     def document
-      source = docs_config.source
+      source = docs_config.source_for(request)
       version = params[:version]
       content = source.document(version) if source.versions.include?(version)
 

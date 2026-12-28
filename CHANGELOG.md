@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+### Added
+
+- `config.viewer` and `config.source` take a Proc or Method that receives the request and answers the viewer's id or
+  a source. A host that serves the documents of several workspaces from one mount (a console) picks each
+  workspace's source, and its viewer, from the request, with no state shared between requests. A viewer or a source
+  given as a plain value works as before; a callable that answers something that is not a viewer or a source is
+  refused with the same errors.
+
 ## [0.1.1] - 2026-12-25
 
 ### Fixed

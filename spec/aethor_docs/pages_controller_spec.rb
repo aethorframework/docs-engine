@@ -71,6 +71,38 @@ RSpec.describe AethorDocs::PagesController do
       end
     end
 
+    context "with a viewer and a source that take the request" do
+      let(:source) do
+        Struct.new(:title) do
+          def versions = ["v1"]
+
+          def try_it? = false
+
+          def servers = []
+
+          def url(_version) = nil
+
+          def document(_version) = nil
+        end
+      end
+
+      before do
+        AethorDocs.configure do |config|
+          config.viewer = ->(request) { request.params["workspace"] == "acme" ? :rapidoc : :scalar }
+          config.source = ->(request) { source.new("API of #{request.params["workspace"]}") }
+        end
+        get "/docs?workspace=acme"
+      end
+
+      it "asks the viewer for the request" do
+        expect(last_response.body).to include(%(src="#{assets}/rapidoc/))
+      end
+
+      it "asks the source for the request" do
+        expect(last_response.body).to include("<title>API of acme</title>")
+      end
+    end
+
     context "when the access policy stops it" do
       before do
         AethorDocs.configure { |config| config.access = ->(controller) { controller.head(:not_found) } }

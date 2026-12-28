@@ -13,6 +13,16 @@ module AethorDocs
     # What every source answers (see {Sources::Files}).
     SOURCE = %i[versions title try_it? servers url document].freeze
 
+    # What the host gives to choose a viewer or a source for each request: a Proc or a Method. A source is an object,
+    # so it is told apart from this.
+    module PerRequest
+      module_function
+
+      # @param candidate [Object]
+      # @return [Boolean]
+      def callable?(candidate) = candidate.is_a?(Proc) || candidate.is_a?(Method)
+    end
+
     attr_reader :viewer, :source, :access, :title
 
     def initialize
@@ -22,20 +32,23 @@ module AethorDocs
       @title = nil
     end
 
-    # @param id [Symbol, String] a viewer of {Viewers}
-    # @raise [ConfigurationError] when it is not one
+    # @param id [Symbol, String, Proc] a viewer of {Viewers}, or a Proc or Method that takes the request and
+    #   answers one
+    # @raise [ConfigurationError] when it is neither
     def viewer=(id)
-      Viewers.fetch(id)
-      @viewer = id.to_sym
+      if PerRequest.callable?(id)
+        @viewer = id
+      else
+        Viewers.fetch(id)
+        @viewer = id.to_sym
+      end
     end
 
-    # @param source [Object] answers every method of {SOURCE}
+    # @param source [Object, #call] answers every method of {SOURCE}, or a Proc or Method that takes the request
+    #   and answers such a source (one per workspace, for instance)
     # @raise [ConfigurationError] when it lacks one
     def source=(source)
-      SOURCE.each { |name| source.public_method(name) }
-      @source = source
-    rescue NameError => error
-      raise ConfigurationError, "a source answers #{SOURCE.join(", ")}; this one lacks #{error.name}"
+      @source = PerRequest.callable?(source) ? source : checked_source(source)
     end
 
     # @param policy [#call] called with the controller before the page is shown
@@ -52,23 +65,38 @@ module AethorDocs
       @title = title
     end
 
+    # @param request [#call, Object, nil] the request, for a viewer given as a callable
     # @return [Class<Viewers::Viewer>]
-    def viewer_class = Viewers.fetch(viewer)
+    def viewer_class(request = nil)
+      id = PerRequest.callable?(viewer) ? viewer.call(request) : viewer
+      Viewers.fetch(id)
+    end
+
+    # @param request [Object, nil] the request, for a source given as a callable
+    # @return [Object] the source that answers for it
+    # @raise [ConfigurationError] when a callable source answers something that is not a source
+    def source_for(request = nil)
+      return source unless PerRequest.callable?(source)
+
+      checked_source(source.call(request))
+    end
 
     # @param asset_base [String] where the assets are, from the page
     # @param document_url [#call] the URL of a version's document the engine serves itself
+    # @param request [Object, nil] the request, for a source given as a callable
     # @return [Page]
-    def page(asset_base:, document_url:)
-      documents = source.versions.map do |version|
-        Page::Document.new(version:, url: source.url(version) || document_url.call(version))
-      end
-      Page.new(
-        title: title || source.title,
-        documents:,
-        try_it: source.try_it?,
-        servers: source.servers,
-        asset_base:,
-      )
+    def page(asset_base:, document_url:, request: nil)
+      page = Page.of(source_for(request), asset_base:, document_url:)
+      title ? page.with(title:) : page
+    end
+
+    private
+
+    def checked_source(candidate)
+      SOURCE.each { |name| candidate.public_method(name) }
+      candidate
+    rescue NameError => error
+      raise ConfigurationError, "a source answers #{SOURCE.join(", ")}; this one lacks #{error.name}"
     end
   end
 end

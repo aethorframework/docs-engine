@@ -43,6 +43,14 @@ end
 | `title` | the source's | The page's title and the name beside the mark |
 | `access` | `Access::Environment.new` | Who may read the page: anyone in development and test; HTTP basic in staging with `DOCS_BASIC_AUTH_USER` and `DOCS_BASIC_AUTH_PASSWORD` (a 404 without them); a 404 in production. Any object that answers `call(controller)` |
 
+`viewer` and `source` may also be a Proc or a Method that takes the request and answers the viewer's id or a source,
+for a host that serves several sets of documents from one mount:
+
+```ruby
+config.source = ->(request) { workspaces.find(request.host).source }
+config.viewer = ->(request) { workspaces.find(request.host).viewer }
+```
+
 A source answers `versions` (newest first), `title`, `try_it?`, `servers`, `url(version)` and `document(version)`.
 When `url` is nil the engine serves `document(version)` itself at `<mount>/openapi/<version>.json`; that is how a
 source that builds its documents in memory plugs in.
